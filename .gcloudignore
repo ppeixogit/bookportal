@@ -1,0 +1,11 @@
+# .gcloudignore — keep the Cloud Run upload small (build happens via Dockerfile)
+node_modules/
+.pnpm-store/
+data/
+.firebase/
+*.md
+start.bat
+tunnel.bat
+deploy-cloud.bat
+.git/
+.gcloudignore

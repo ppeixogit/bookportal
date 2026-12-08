@@ -1,0 +1,15 @@
+# dependencies / local state
+node_modules/
+.pnpm-store/
+data/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# firebase local junk
+.firebase/
+firebase-debug.log

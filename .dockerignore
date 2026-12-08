@@ -1,0 +1,8 @@
+node_modules
+.pnpm-store
+data
+.firebase
+firebase-debug.log
+*.md
+start.bat
+.git

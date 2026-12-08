@@ -1,0 +1,17 @@
+{
+  "name": "manga-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal portal to manage manga, HQ and book collections (BR-focused)",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "nodemailer": "^7.0.5",
+    "papaparse": "^5.5.3"
+  }
+}
