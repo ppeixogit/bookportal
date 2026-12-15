@@ -233,8 +233,9 @@ function findWorkByTitle(works, title) {
     const candidates = [w.title, w.originalTitle, ...(w.altTitles || [])];
     for (const c of candidates) {
       const cn = normalize(c);
-      if (!cn || cn.length < 4) continue;
-      if (cn === n || cn.includes(n) || n.includes(cn)) return w;
+      if (!cn) continue;
+      if (cn === n) return w; // exact match always (even 1-letter titles like "X")
+      if (cn.length >= 4 && n.length >= 4 && (cn.includes(n) || n.includes(cn))) return w;
     }
   }
   return null;
@@ -332,7 +333,11 @@ export async function importRows(rows, opts = {}) {
           continue;
         }
         const existingByIsbn = findWorkByIsbn(db.works, db.items, lu.isbn13 || isbn);
-        const seriesName = series || lu.seriesName;
+        // the row's Title acts as the series/collection name when it differs
+        // from the lookup's full title ("Fall in love like a comic" vs
+        // "Fall in love like a comic, Vol. 1")
+        const rowSeries = title && normalize(title) !== normalize(lu.title) ? title : '';
+        const seriesName = series || rowSeries || lu.seriesName;
         let work;
         let created = false;
         if (existingByIsbn) {
@@ -341,8 +346,8 @@ export async function importRows(rows, opts = {}) {
           work = findWorkByTitle(db.works, seriesName);
           if (!work) {
             work = store.createWork({
-              title: seriesName, type: 'book', language: language === defaultLang && lu.language ? langFromCode(lu.language) : language,
-              myStatus: myStatus || 'incomplete', pubStatus: pubStatus || 'completed',
+              title: seriesName, type: row.type ? type : 'book', language: language === defaultLang && lu.language ? langFromCode(lu.language) : language,
+              myStatus: myStatus || 'incomplete', pubStatus: pubStatus || 'unknown',
               isCollection: true, author: lu.authors?.join(', ') || row.author || '', publisher: lu.publisher || row.publisher || '',
               coverUrl: lu.coverUrl || '', description: lu.description || '', tags,
             });

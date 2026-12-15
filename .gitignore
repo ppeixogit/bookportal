@@ -13,3 +13,7 @@ Thumbs.db
 # firebase local junk
 .firebase/
 firebase-debug.log
+
+# personal data / one-off import artifacts
+import-collections.xlsx
+repro_import.mjs

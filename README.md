@@ -1,138 +1,119 @@
 # 📚 Manga & Books Portal
 
-A personal web portal to manage your manga, HQ and book collection — built with Brazilian manga collectors in mind, but works for Spanish, English and Japanese editions too.
+A self-hosted catalog system for manga, HQ and book collections — built around **Brazilian publishing data**, but language-aware for Spanish, English, Japanese, French and German editions.
 
-Everything runs **locally** on your computer. Your data lives in `data/db.json` (with automatic backups in `data/backups/`).
+The portal merges metadata from **7+ external sources** (BrasilAPI, AniList, MangaUpdates, Google Books, Open Library, Goodreads, blogbbm.com and Brazilian bookstore catalogs) into one clean collection view: what you own, what's missing, what just released, and where each copy is stored.
 
-## 🚀 How to run
+Everything is yours: a single Node.js server, a JSON database with automatic backups, and no external account required.
 
-1. Double-click **`start.bat`**.
-2. Your browser opens at **http://localhost:8721** (keep the black window open — it is the server; press `Ctrl+C` to stop).
+<!--
+  SCREENSHOTS
+  Add 3–5 images here (library grid, work page, overview, ISBN scan, table edit).
+  Suggested folder: docs/screenshots/*.png
+  ![Library grid](docs/screenshots/library.png)
+-->
 
-Requirements: Node.js 18+ (start.bat finds the one bundled with DeepSeek Harness automatically, or install Node LTS from [nodejs.org](https://nodejs.org)). Internet connection is only needed for online lookups (AniList, Google Books, blogbbm.com). On the very first run, start.bat installs the dependencies and prepares the environment (needs internet for that step only).
-
-Manual start: `node server/index.js` · Change port: `set PORT=9000 && node server/index.js`.
-
-## ✨ Features
+## ✨ Highlights
 
 | Area | What it does |
 |---|---|
-| **Library grid** | Cover grid of all works with title, original title, author, type, language, status badges and owned/missing progress. Standalone books (no collection) show a "Book" badge instead of volume progress. |
-| **Work page** | Click any card: volumes/books as cards with `Volume #` or book title, ISBN, quantity (default 1), storage location (e.g. "Box 2"), owned/missing toggle. Shows **missing volumes too**, so you know what to buy. |
-| **Table edit (batch)** | Spreadsheet-like view of the whole library: edit any field inline (title, original title, author, publisher, type, language, statuses, tags), expand a row (▼) to edit its volumes/books, and multi-select rows to batch edit, mark completed/ongoing, or delete. |
-| **Overview** | Dashboard with collection stats: works, entries, copies, missing-to-buy, completed works, plus charts by type, language, my status, publisher status, top publishers and a collection-completeness list. |
-| **Collections** | Books in a series ("Hunger Games", "Maze Runner") are grouped under the collection name; opening it lists every book, including ones you don't have. |
-| **Metadata** | Title, original title, author, publisher, publisher status (ongoing/completed/hiatus/dropped), your status (incomplete/completed/dropped/planned), type (manga, HQ, novel, book…), language, tags, demography, volumes JP/BR, description, notes. |
-| **Filters** | By title/author (search), type, publisher, storage, my status, publisher status, language, tag, and "missing only". |
-| **Export** | Current filtered list or full list to **Excel (.xlsx)** (2 sheets: Works + Items) or CSV — button in the toolbar. |
-| **Add work** | Manual, search **AniList + MangaUpdates** (manga — covers, genres, tags, status, original titles), search **Google Books / Open Library / Goodreads** (novels/books), or browse the full **blogbbm.com** Brazilian manga catalog. |
-| **ISBN lookup** | On a work page, type an ISBN → auto-fills title, authors, publisher and cover from **BrasilAPI** (Brazilian ISBNs, best for BR editions — includes volume-number parsing like "O Verão em que Hikaru Morreu 6"), Open Library and Google Books. |
-| **Cross-source complementing** | When you add a work from one source (BBM, ISBN, AniList…), the portal automatically queries the others and fills only the empty fields — but only when a single confident title match is found; ambiguous matches are left blank. On every work page, **"Look up / complement"** searches all sources and lets you pick the correct result yourself. |
-| **blogbbm.com** | Browse/import all ~1,280 Brazilian manga (title list via sitemaps). On a BBM-imported work, **"Sync missing volumes from BBM checklist"** adds every BR volume with release dates and prices (released → optionally marked owned; future volumes → added as missing). |
-| **AniList volumes** | "Add missing JP volumes" fills volumes 1..N (as missing) using AniList's volume count. |
-| **Release alerts** | Daily check of blogbbm weekly releases + AniList JP volume counts → in-app 🔔 alerts for your ongoing works, and (optionally) an **email** summary. "Check now" button included. |
-| **Batch import** | Upload CSV or XLSX: ISBN-only lists (auto-filled online, not-found rows downloadable), Title+Volume lists (matched to existing works or searched online), full manual lists with any columns. |
-| **Templates** | Pick exactly which columns you need, download a .xlsx/.csv template with example rows, fill, upload. |
-| **Backup** | Download/restore full data as JSON; automatic daily backups (30 kept). |
+| **Library grid** | Cover grid with title, original title, author, type, language, status badges and owned/missing progress. Standalone books and single-volume works get their own compact presentation. |
+| **Work page** | Volumes as cards with `Volume #` / book title, **ISBN**, quantity, **storage location**, owned/missing toggle and per-edition labels. Missing volumes are auto-generated up to the known edition count. |
+| **Multi-edition collections** | Series with several Brazilian publications (e.g. Evangelion 1ª–4ª edição) import as **separate collections per edition**, with correct per-edition volume counts, publishers and prices. |
+| **Single-volume works** | ISBN / quantity / storage / owned live directly on the work card — no "Vol. 1" card. |
+| **Auto status** | Single-volume works are always "completed" as a publication; owning every volume of a completed publication auto-completes your status. Renaming a series renames its auto-titled volumes. |
+| **Table edit (batch)** | Spreadsheet view of the whole library: inline editing, expandable rows for volumes, multi-select batch edit/delete. |
+| **Overview** | Dashboard: works, copies, missing-to-buy, completion charts by type / language / status / publisher + a collection-completeness ranking. |
+| **Filters & export** | Filter by title/author, type, publisher, storage, statuses, language, tag, missing-only — export the filtered or full list to **Excel (2 sheets)** or CSV. |
+| **Add work** | Manual · **AniList + MangaUpdates** search · **Google Books / Open Library / Goodreads** search · full **blogbbm.com** BR catalog browser. |
+| **ISBN lookup** | **BrasilAPI** first (BR ISBNs, volume-number parsing), then Open Library + Google Books. Dedupe-aware: adding an ISBN you already have just marks the volume owned. |
+| **ISBN finder** | One click searches **Estante Virtual / Booklover / Travessa** (Amazon as fallback) for a volume's ISBN — per card or for all empty ISBN fields at once. |
+| **Camera barcode scan** | Native `BarcodeDetector` scan on the ISBN tab (mobile; needs HTTPS/localhost). |
+| **Cross-source complementing** | Adding from one source auto-queries the others and fills *empty* fields **only when a single confident title match exists** — ambiguous matches stay blank. "Look up / complement" lets you pick the right source manually. |
+| **Release alerts** | Daily check of blogbbm's weekly BR releases + AniList JP volume counts → in-app 🔔 alerts + optional **email** (with collection covers). |
+| **Batch import** | CSV/XLSX with selectable template columns, automatic online fill, matching against existing collections, and a downloadable not-found list. |
+| **Login / read-only** | Optional password gate: visitors browse everything, only signed-in users can edit (sessions last 30 days). |
+| **Backup** | One-click JSON backup/restore + automatic daily backups (last 30 kept). |
+
+## 🏗 Architecture
+
+- **Backend** — Node.js + Express (ESM). JSON file storage (`data/db.json`) with atomic writes, debounced saves and rotating backups. A daily scheduler runs the release checks; background jobs fill ISBNs and enrich works.
+- **Frontend** — framework-free SPA (`public/`): hash router, vanilla JS (~2k lines), custom CSS design system (soft-UI, Material Symbols, Inter).
+- **Data model** — `works` (title, alt titles, author, publishers, statuses, tags, volume counts per edition, source IDs) · `items` (volume #, title, ISBN, quantity, storage, owned, edition, release dates/prices) · `alerts` · `settings` (SMTP, auth, defaults).
+
+```
+server/
+  index.js      Express app: routes, auth middleware, scheduler
+  store.js      JSON persistence + CRUD + auto-status rules
+  apis.js       AniList · MangaUpdates · Google Books · Open Library ·
+                Goodreads · BrasilAPI · bookstore ISBN chain · Amazon fallback
+  bbm.js        blogbbm.com crawlers (REST catalog, checklist/edition parser,
+                weekly releases, national-title search)
+  enrich.js     cross-source reconciliation: confidence matching, field
+                filling rules, per-source priorities
+  imports.js    CSV/XLSX parsing, templates, batch import engine
+  exports.js    Excel/CSV generation + server-side filtering
+  alerts.js     release detection, SMTP email, scheduler
+  util.js       publisher normalization, BR volume-title parsing
+public/          SPA (index.html, app.js, styles.css)
+scripts/         flatten.mjs (pnpm junction workaround for Windows)
+```
+
+**Source reconciliation rules:** auto-fill only happens on an exact normalized-title match across a source's titles (including alternate/associated titles). If sources disagree, nothing is auto-applied; the user resolves it with "Look up / complement". BBM (BR) data wins over other sources for descriptions and BR volume counts; publisher names are normalized ("Panini Comics" → "Panini").
+
+## 🚀 Quick start (local)
+
+1. Install Node.js 18+ (or LTS from [nodejs.org](https://nodejs.org)).
+2. Double-click **`start.bat`** — dependencies install on first run, the browser opens at **http://localhost:8721**.
+
+Manual: `pnpm install` → `node scripts/flatten.mjs` (Windows/pnpm junction workaround) → `node server/index.js`.
+Environment: `PORT` (default 8721) · `DATA_DIR` (default `./data`; used by containers).
 
 ## 📥 Batch import format
 
-Columns (any order, case/accent-insensitive, aliases accepted — e.g. `Editora` = Publisher):
+Columns (case/accent-insensitive, PT/EN aliases accepted):
 
 `Title, Series / Collection, Volume / #, ISBN, Author, Publisher, Type, Language, My Status, Publisher Status, Tags, Storage / Location, Quantity`
 
-Behavior per row:
-- **ISBN present** → looked up on Open Library + Google Books. If the ISBN resolves to a series ("The Hunger Games #2") or a `Series` column is set, the book is attached to that collection. If the ISBN is not found and the row has no title, the row goes to the **not-found list** (downloadable as .xlsx/.csv).
-- **Title (+ Volume)** → first matched against your existing collection (same work gets the volume added; duplicates update quantity/storage), then searched on AniList (manga/HQ) or Google Books (books). If nothing is found online, the work is still created with the row's data (flagged as "created manually").
-- **Series / Collection** → groups the row's book under that collection work (e.g. `Catching Fire` + Series `The Hunger Games`).
+- **ISBN** → looked up online (BrasilAPI → Open Library → Google Books); series parsed from the title, grouped under `Series` or the `Title` column when they differ from the lookup's full title. Unknown ISBNs land in the downloadable **not-found list**.
+- **Title + Volume** → matched against existing collections first, then searched online; duplicates update quantity/storage instead of duplicating.
+- Types: `manga, hq, novel, book, light novel, artbook, other` · Languages: `pt-BR, pt-PT, es, en, ja, fr, de` · Statuses accept PT/EN values.
 
-Accepted values: Type `manga, hq, novel, book, light novel, artbook, other` (aliases in PT/EN accepted) · Language `pt-BR, pt-PT, es, en, ja, fr, de` · Statuses accept PT/EN (`em publicação`, `completo`, `hiato`, `cancelado`, `dropped`, `completed`…). Tags separated by `,` or `;`.
+## 🔌 API (subset)
 
-## 📧 Email alerts (optional)
+`GET /api/state` · `POST/PATCH/DELETE /api/works[/:id]` · `POST/PATCH/DELETE /api/items[/:id]` · `POST /api/works/:id/items/lookup-isbn` · `POST /api/works/:id/items/missing` · `POST /api/works/:id/fill-isbns` · `POST /api/works/:id/enrich` · `GET /api/works/:id/lookup` · `POST /api/works/:id/enrich-apply` · `GET /api/search/anilist|google|manga` · `GET /api/lookup/isbn[?isbn=]` · `GET /api/lookup/isbn/find` · `GET /api/lookup/isbn/amazon` · `POST /api/bbm/list|title|import` · `GET /api/bbm/weekly` · `POST /api/alerts/check` · `GET /api/export.xlsx|csv?f={filters}` · `GET /api/template` · `POST /api/import` · `GET /api/import/failed` · `GET/PUT /api/settings` · `POST /api/auth/login|logout` · `POST /api/smtp/test` · `GET /api/backup` · `POST /api/backup/restore`
 
-Settings → fill the SMTP form (Gmail: host `smtp.gmail.com`, port `587`, your account + an [app password](https://support.google.com/accounts/answer/185833)) → **Send test email**. The portal then emails a list whenever new volumes of your ongoing works are detected.
+## 🔐 Login / read-only
 
-## 🕸 blogbbm.com crawling
+Settings → **Login / access** → enable and set a password. Visitors then browse everything (grid, work pages, overview, BBM catalog) with all edit controls hidden; the API rejects writes with 401 without a session. Passwords are scrypt-hashed; sessions last 30 days.
 
-- Title list: fetched from the site's sitemaps, cached 24 h (Refresh button forces update).
-- Checklist/volume pages: fetched on demand, cached 6 h.
-- Weekly releases: latest 2 posts from the "Lançamentos da Semana" category, cached 3 h.
-- All requests use a polite user agent and are only made when you (or the daily alert check) need them.
+## ☁ Deployment
 
-## 🔌 API endpoints (for curious users)
+**Google Cloud Run** (recommended — runs the whole portal with HTTPS, which also enables the camera scan):
 
-`GET /api/state` · `POST/PATCH/DELETE /api/works[/:id]` · `POST /api/works/:id/items` · `PATCH/DELETE /api/items/:id` · `POST /api/works/:id/items/lookup-isbn` · `POST /api/works/:id/items/missing` · `GET /api/search/anilist?q=` · `GET /api/search/google?q=` · `GET /api/lookup/isbn?isbn=` · `GET /api/anilist/:id` · `POST /api/bbm/list|title|import` · `GET /api/bbm/weekly` · `POST /api/alerts/check` · `GET /api/export.xlsx|csv?f={filters}` · `GET /api/template?fields=…&format=xlsx|csv` · `POST /api/import` · `GET /api/import/failed` · `GET/PUT /api/settings` · `POST /api/smtp/test` · `GET /api/backup` · `POST /api/backup/restore`
+1. `gcloud auth login && gcloud config set project <your-project>`
+2. `gcloud storage buckets create gs://my-book-portal-data --location=us-central1`
+3. Run **`deploy-cloud.bat`** (or the equivalent `gcloud run deploy` with the `--add-volume` flags — see the script). Data persists in the GCS bucket via the mounted volume.
 
-## 🔐 Login / read-only visitors
+A `Dockerfile` is included; `PORT=8080` and `DATA_DIR=/data` are set for Cloud Run.
 
-Settings → **Login / access**: enable "Require login" and choose a password. Once enabled:
+**No billing?** Use the free Cloudflare Tunnel path: `winget install cloudflare.cloudflared`, run `start.bat`, then `tunnel.bat` → public HTTPS URL (PC must stay on).
 
-- **Visitors** can browse the whole collection (grid, work pages, overview, BBM catalog) — every edit control is hidden and the API rejects any write without a session.
-- **Signed-in users** (password + 30-day session) can do everything. The header shows a "Sign in" link for visitors; signed-in users sign out from Settings.
+**Firebase Hosting** can serve the frontend only — point `window.PORTAL_API` (in `public/index.html`) at a hosted API, or simply redirect your Firebase site to the Cloud Run URL (`firebase.json`/`.firebaserc` are preconfigured).
 
-## ☁ Hosting / Google Cloud (recommended)
+## 🕸 Data sources
 
-**Cloud Run is the best fit**: it runs the *whole* portal (frontend + API + storage volume) and gives you a free **https:// URL** — which also makes the mobile ISBN camera scan work.
+[AniList](https://anilist.co) · [MangaUpdates](https://www.mangaupdates.com) · [BrasilAPI](https://brasilapi.com.br) · [Google Books](https://developers.google.com/books) · [Open Library](https://openlibrary.org) · [Goodreads](https://www.goodreads.com) (unofficial, last resort) · [blogbbm.com](https://blogbbm.com) — Biblioteca Brasileira de Mangás · [Estante Virtual](https://www.estantevirtual.com.br) / [Booklover](https://booklover.com.br) / [Travessa](https://www.travessa.com.br) (ISBN lookups) · Amazon BR (experimental fallback).
 
-### Deploy in 3 steps
+Everything is cached aggressively and fetched only on demand. Google Books quota exhaustion (HTTP 429) falls back automatically. Respect each service's terms.
 
-1. **Install & login** to the Google Cloud CLI ([install](https://cloud.google.com/sdk/docs/install)) and run:
-   ```bash
-   gcloud auth login
-   gcloud config set project my-book-portal-21ebb   # or your project id
-   ```
-2. **Create a storage bucket for the data** (the database lives there so it survives restarts/redeploys):
-   ```bash
-   gcloud storage buckets create gs://my-book-portal-data --location=us-central1
-   ```
-3. **Deploy** (from this folder — Cloud Build uses the included `Dockerfile`):
-   ```bash
-   gcloud run deploy my-book-portal \
-     --source . \
-     --region us-central1 \
-     --port 8080 \
-     --allow-unauthenticated \
-     --execution-environment gen2 \
-     --set-env-vars DATA_DIR=/data \
-     --add-volume name=mpdata,type=cloud-storage,bucket=my-book-portal-data \
-     --add-volume-mount volume=mpdata,mount-path=/data
-   ```
+## 🗺 Roadmap
 
-The command prints your URL, e.g. `https://my-book-portal-xxxx.a.run.app` — that **is the portal**. (Your Firebase site can simply redirect to it, or you can keep the Firebase frontend and point `window.PORTAL_API` at this URL — but the Cloud Run URL alone already serves everything.)
+- [ ] **AI collection insights** (LLM-powered summaries, gap analysis, next-buy recommendations)
+- [ ] Unit tests for the parsers, normalization and reconciliation matcher
+- [ ] Frontend module split + GitHub Actions CI
+- [ ] Amazon buy links/prices on volume cards (BBM checklists already carry Amazon links + BR prices)
 
-Notes:
+## 📄 License
 
-- The free tier covers a personal portal comfortably (Cloud Run always-free tier + GCS free tier for the tiny db.json).
-- Data persists in the GCS bucket via the mounted volume — backups are automatic (daily `data/backups`).
-- Enable the login in *Settings* and the portal is publicly browsable but only you can edit.
-
-### No billing? Free HTTPS tunnel (zero cost)
-
-Cloud Run requires a billing account (its free tier then costs $0). If you don't want to link a card, keep the portal on your PC and expose it with Cloudflare Tunnel:
-
-1. Install once: `winget install cloudflare.cloudflared`
-2. Run `start.bat` (portal), then `tunnel.bat` → it prints a public `https://….trycloudflare.com` URL.
-3. Open that URL on any device (the mobile ISBN camera works — it's HTTPS).
-
-Your PC must stay on while using the portal. For a permanent URL, create a free Cloudflare account and a named tunnel.
-
-### Fallback: any VPS (DigitalOcean, Hetzner, …)
-
-Same as above without the volume flags — just upload the folder, `pnpm install`, `node scripts/flatten.mjs`, `node server/index.js` and point `window.PORTAL_API` at it (or use the VM's IP directly).
-
-## 🛠 Troubleshooting
-
-- **"Port 8721 already in use"** → close the other instance, or run `set PORT=9000 && node server/index.js`.
-- **Windows Firewall prompt** → allow (private networks); the server only listens on your machine.
-- **Browser can't reach the portal** → make sure the black console window is still open.
-- **Email test fails** → double-check the app password, port 587 (or 465 + SSL/TLS checkbox) and that "less secure apps"/2FA settings allow it.
-- **Import "not found" rows** → ISBNs from some BR publishers aren't in Open Library/Google Books; add a Title column so the row still gets created.
-- **Reinstall dependencies** → `node server/index.js` errors about missing modules: run `pnpm install` (or `npm install`) in this folder.
-
-## ⚖ Data sources
-
-[AniList](https://anilist.co) · [MangaUpdates](https://www.mangaupdates.com) (manga metadata) · [BrasilAPI](https://brasilapi.com.br) (Brazilian ISBNs) · [Google Books](https://developers.google.com/books) · [Open Library](https://openlibrary.org) · [Goodreads](https://www.goodreads.com) (unofficial, last-resort book search) · [blogbbm.com](https://blogbbm.com) — Biblioteca Brasileira de Mangás (Brazilian release data). Respect each service's terms; this tool caches aggressively and only fetches on demand. When Google Books' anonymous daily quota is exhausted (HTTP 429), book lookups automatically fall back to Open Library and Goodreads.
-
-> **Publisher names are normalized** ("Panini Comics" → "Panini", "Editora JBC" → "JBC") everywhere, including when you save them, so the whole library stays aligned.
-
-> ⏰ Note on email alerts: the portal must be **running** for the daily check to happen (e.g. leave it open, or open it once a day). It checks the blogbbm weekly-release posts and AniList volume counts for your "ongoing" works, shows alerts in the 🔔 menu, and emails you if SMTP is configured in Settings.
+[MIT](LICENSE)

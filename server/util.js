@@ -14,17 +14,33 @@ export function normalizePublisher(name = '') {
   return n.trim();
 }
 
-// Brazilian manga volume titles look like "O Verão em que Hikaru Morreu 6".
-// Returns { series, volume, volumeTitle } when the trailing number looks like a volume
-// (1–150), so plain books like "Fahrenheit 451" or "1984" are left alone.
+// Brazilian manga volume titles look like "O Verão em que Hikaru Morreu 6",
+// "X - 07", "Bokurano: volume 8" or "XXX HOLIC … VOL.04".
+// Returns { series, volume, volumeTitle } when the trailing number looks like a
+// volume (1–150), so plain books like "Fahrenheit 451" or "1984" are left alone.
 export function parseBrVolumeTitle(title = '') {
   const t = String(title || '').trim();
-  const m = t.match(/^(.*?)\s+(\d{1,3})$/);
-  if (!m) return null;
-  const stem = m[1].trim();
-  const num = parseInt(m[2], 10);
-  if (stem.length < 3 || num < 1 || num > 150) return null;
-  return { series: stem, volume: num, volumeTitle: t };
+  const patterns = [
+    /^(.*?)\s+(?:n[º°]?|#)?\s*0?(\d{1,3})\s*$/i, // "Série 6", "Série nº6"
+    /^(.*?)[,:;]?\s*vol\.?\s*0?(\d{1,3})\s*$/i,  // "Série vol. 4", "Série, Vol. 1", "Série VOL.04"
+    /^(.*?)[,:;]?\s*volume\s*0?(\d{1,3})\s*$/i,  // "Bokurano: volume 8"
+    /^(.*?)\s*[-–—]\s*0?(\d{1,3})\s*$/,         // "X - 07"
+  ];
+  for (const re of patterns) {
+    const m = t.match(re);
+    if (!m) continue;
+    let stem = m[1].trim();
+    const num = parseInt(m[2], 10);
+    if (stem.length < 2 || num < 1 || num > 150) continue;
+    stem = stem
+      .replace(/[\s,;:.!\-–—]+$/g, '')
+      .replace(/\s*(?:vol\.?|volume|temporada|temp\.?)\s*$/i, '')
+      .replace(/[\s,;:.!\-–—]+$/g, '')
+      .trim();
+    if (!stem) continue;
+    return { series: stem, volume: num, volumeTitle: t };
+  }
+  return null;
 }
 
 export function langFromCode(code) {
